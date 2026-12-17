@@ -30,44 +30,45 @@ function AudioPage() {
     );
   }
 
-  const person = personByHandle(audio.creatorHandle ?? "");
+  const selectedAudio = audio;
+  const person = personByHandle(selectedAudio.creatorHandle ?? "");
   const uses = localPosts.filter((p) => p.audioId === audio.audioId || audio.usedBy.includes(p.id));
   const on = saved.includes(audio.audioId);
 
   function useIt() {
-    if (audio.status === "removed" || audio.status === "restricted") {
-      toast.message("This audio isn’t available.");
+    if (selectedAudio.status === "removed" || selectedAudio.status === "restricted") {
+      toast.message("This selectedAudio isn’t available.");
       return;
     }
     const studio = useStudioStore.getState();
     studio.snapshot();
     studio.addMix({
-      id: `oa-${audio.audioId}`,
+      id: `oa-${selectedAudio.audioId}`,
       kind: "catalogue",
-      name: audio.title,
-      src: audio.src,
+      name: selectedAudio.title,
+      src: selectedAudio.src,
       volume: 0.85,
       mute: false,
       fadeIn: 0,
       fadeOut: 0,
-      artistName: person?.name ?? audio.creatorHandle,
-      trackId: audio.audioId,
+      artistName: person?.name ?? selectedAudio.creatorHandle,
+      trackId: selectedAudio.audioId,
     });
     studio.setMusicRef({
       providerId: "unibud-original",
-      trackId: audio.audioId,
-      audioId: audio.audioId,
-      title: audio.title,
-      artistName: person?.name ?? audio.creatorHandle,
+      trackId: selectedAudio.audioId,
+      audioId: selectedAudio.audioId,
+      title: selectedAudio.title,
+      artistName: person?.name ?? selectedAudio.creatorHandle,
       startMs: 0,
-      durationMs: audio.durationMs,
+      durationMs: selectedAudio.durationMs,
       entitlement: "free",
       sourceType: "ORIGINAL_AUDIO",
-      creatorHandle: audio.creatorHandle,
+      creatorHandle: selectedAudio.creatorHandle,
     });
     studio.setView("camera");
     setComposeOpen(true);
-    toast.message(`Using “${audio.title}” — still ${person?.name ?? audio.creatorHandle}’s original.`);
+    toast.message(`Using “${selectedAudio.title}” — still ${person?.name ?? selectedAudio.creatorHandle}’s original.`);
   }
 
   return (
