@@ -5,6 +5,7 @@ import type { IdentityTag } from "./identity-tags";
 import { SEED_SPILLS, type SpillPost, type SpillReply } from "./spill-data";
 import type { ChatShare } from "@/lib/media/share";
 import { RightsManagement, SEED_ORIGINAL_AUDIO } from "@/lib/music/audio";
+import type { AudioReport, UnibudAudio } from "@/lib/music/audio";
 
 export type BudShortcut = "top" | "bottom" | "hidden";
 export type ProfileVisibility = "public" | "campus" | "connections";
