@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { discoverStoryCandidates, listEditorialQueue, recordEditorialDecision } from "@/lib/world/editorial-workspace.server";
+import { discoverStoryCandidates, listEditorialQueue, recordEditorialDecision } from "@/lib/world/editorial-workspace";
 
 type Candidate = {
   id: string;
