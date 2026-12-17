@@ -37,7 +37,7 @@ function AudioPage() {
 
   function useIt() {
     if (selectedAudio.status === "removed" || selectedAudio.status === "restricted") {
-      toast.message("This selectedAudio isn’t available.");
+      toast.message("This audio isn’t available.");
       return;
     }
     const studio = useStudioStore.getState();
