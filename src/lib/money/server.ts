@@ -19,10 +19,10 @@ async function loadWallet(userId: string) {
   const balanceKobo = await ensureWallet(userId);
   const sql = await getSql();
   const tx = (
-    await sql`select * from wallet_tx where user_id = ${userId} order by created_at desc limit 40`
+    await sql<Parameters<typeof mapTx>[0]>`select * from wallet_tx where user_id = ${userId} order by created_at desc limit 40`
   ).map(mapTx);
   const requests = (
-    await sql`select * from payment_requests where user_id = ${userId} order by created_at desc limit 40`
+    await sql<Parameters<typeof mapRequest>[0]>`select * from payment_requests where user_id = ${userId} order by created_at desc limit 40`
   ).map(mapRequest);
   const funding = await sql<{
     program: string;
