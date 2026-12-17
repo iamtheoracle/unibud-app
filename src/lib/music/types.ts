@@ -9,6 +9,8 @@ export type MusicLayer =
 
 export type Entitlement = "unavailable" | "preview" | "ads" | "free" | "premium";
 
+export type CatalogueStatus = "unprovisioned" | "available" | "degraded";
+
 export type TerritoryCode = string;
 
 export type TrackRights = {
