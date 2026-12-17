@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { createPost } from "@/lib/social/server";
@@ -155,7 +156,7 @@ export function PublishDesk() {
         );
       }
       await router.invalidate();
-      toast.success(intent === "reel" || dest === "peek" || intent === "peek" ? "On Peek." : dest === "story" ? "On your story." : "Dropped to Square.");
+      toast.success(intent === "reel" || dest === "peek" || intent === "peek" ? "On Peek." : "Dropped to Square.");
       clearProject();
       setComposeOpen(false);
       if (dest === "peek" || intent === "reel" || intent === "peek") sessionStorage.setItem("unibud-square-mode", "peek");

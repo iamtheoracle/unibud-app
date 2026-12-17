@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { discoverStoryCandidates, listEditorialQueue, recordEditorialDecision } from "@/lib/world/editorial-workspace.server";
+import { discoverStoryCandidates, listEditorialQueue, recordEditorialDecision } from "@/lib/world/editorial-workspace";
 
 type Candidate = {
   id: string;
@@ -42,7 +42,7 @@ function EditorialWorkspace() {
     setMessage("");
     try {
       const result = await discoverStoryCandidates({ data: { query: query.trim(), limit: 20 } });
-      setMessage(result.ok ? "Discovered " + result.discovered + " source leads; saved " + result.saved.length + " new candidates. All remain pending." : result.error);
+      setMessage(result.ok ? "Discovered " + result.discovered + " source leads; saved " + result.saved.length + " new candidates. All remain pending." : result.error ?? "Discovery could not be completed.");
       await refresh();
     } catch {
       setMessage("Discovery failed or reviewer access is missing. No story was published.");

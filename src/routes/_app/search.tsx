@@ -61,7 +61,7 @@ function SearchPage() {
         (c) => c.code.toLowerCase().includes(ql) || c.title.toLowerCase().includes(ql),
       ),
       news: EDUCATIONAL_NEWS.filter(
-        (n) => n.title.toLowerCase().includes(ql) || n.body.toLowerCase().includes(ql),
+        (n) => n.title.toLowerCase().includes(ql) || n.summary.toLowerCase().includes(ql),
       ),
       live: BOARD_SESSIONS.filter(
         (s) => s.title.toLowerCase().includes(ql) || s.course.toLowerCase().includes(ql) || s.status.includes(ql),

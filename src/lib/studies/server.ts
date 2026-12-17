@@ -6,14 +6,14 @@ import { SAMPLE_COURSES } from "@/lib/unibud/catalog";
 
 async function loadStudies(userId: string) {
   const sql = await getSql();
-  const courses = (await sql`select * from courses where user_id = ${userId} order by code`).map(
+  const courses = (await sql<Parameters<typeof mapCourse>[0]>`select * from courses where user_id = ${userId} order by code`).map(
     mapCourse,
   );
-  const materials = (await sql`select * from study_materials where user_id = ${userId}`).map(
+  const materials = (await sql<Parameters<typeof mapMaterial>[0]>`select * from study_materials where user_id = ${userId}`).map(
     mapMaterial,
   );
   const sessions = (
-    await sql`select * from study_sessions where user_id = ${userId} order by starts_at`
+    await sql<Parameters<typeof mapSession>[0]>`select * from study_sessions where user_id = ${userId} order by starts_at`
   ).map(mapSession);
   return { courses, materials, sessions };
 }

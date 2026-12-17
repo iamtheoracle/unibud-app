@@ -18,7 +18,7 @@ export const listBudMessages = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    const rows = await sql`select * from bud_messages where user_id = ${context.userId} order by created_at asc limit 40`;
+    const rows = await sql<Parameters<typeof mapBud>[0]>`select * from bud_messages where user_id = ${context.userId} order by created_at asc limit 40`;
     return rows.map(mapBud);
   });
 
@@ -70,6 +70,6 @@ export const sendBudMessage = createServerFn({ method: "POST" })
 
     await sql`insert into bud_messages (id, user_id, role, content)
       values (${crypto.randomUUID()}, ${context.userId}, ${"assistant"}, ${reply})`;
-    const rows = await sql`select * from bud_messages where user_id = ${context.userId} order by created_at asc limit 40`;
+    const rows = await sql<Parameters<typeof mapBud>[0]>`select * from bud_messages where user_id = ${context.userId} order by created_at asc limit 40`;
     return rows.map(mapBud);
   });
