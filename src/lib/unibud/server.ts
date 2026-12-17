@@ -20,18 +20,18 @@ export const getCampusCatalog = createServerFn({ method: "GET" }).handler(
   async () => {
     await ensureCatalogSeed();
     const sql = await getSql();
-    const universities = (await sql`select * from universities order by name`).map(mapUni);
-    const people = (await sql`select * from directory_people order by name`).map(mapPerson);
+    const universities = (await sql<Parameters<typeof mapUni>[0]>`select * from universities order by name`).map(mapUni);
+    const people = (await sql<Parameters<typeof mapPerson>[0]>`select * from directory_people order by name`).map(mapPerson);
     const listings = (
-      await sql`select * from listings order by created_at desc`
+      await sql<Parameters<typeof mapListing>[0]>`select * from listings order by created_at desc`
     ).map(mapListing);
-    const communities = (await sql`select * from communities order by members desc`).map(
+    const communities = (await sql<Parameters<typeof mapCommunity>[0]>`select * from communities order by members desc`).map(
       mapCommunity,
     );
     const posts = (
-      await sql`select * from posts order by created_at desc limit 80`
+      await sql<Parameters<typeof mapPost>[0]>`select * from posts order by created_at desc limit 80`
     ).map(mapPost);
-    const discovery = (await sql`select * from discovery_items`).map(mapDiscovery);
+    const discovery = (await sql<Parameters<typeof mapDiscovery>[0]>`select * from discovery_items`).map(mapDiscovery);
     let replies: ReturnType<typeof mapPostReply>[] = [];
     try {
       replies = (await sql`select * from post_replies order by created_at asc limit 800`).map((r) =>
@@ -49,13 +49,13 @@ export const getListing = createServerFn({ method: "GET" })
   .handler(async ({ data: id }) => {
     await ensureCatalogSeed();
     const sql = await getSql();
-    const rows = await sql`select * from listings where id = ${id} limit 1`;
+    const rows = await sql<Parameters<typeof mapListing>[0]>`select * from listings where id = ${id} limit 1`;
     const listing = rows[0] ? mapListing(rows[0]) : null;
     if (!listing) return null;
-    const sellerRows = await sql`select * from directory_people where handle = ${listing.sellerHandle} limit 1`;
+    const sellerRows = await sql<Parameters<typeof mapPerson>[0]>`select * from directory_people where handle = ${listing.sellerHandle} limit 1`;
     const seller = sellerRows[0] ? mapPerson(sellerRows[0]) : null;
     const related = (
-      await sql`select * from listings where category = ${listing.category} and id <> ${id} order by saved_count desc limit 4`
+      await sql<Parameters<typeof mapListing>[0]>`select * from listings where category = ${listing.category} and id <> ${id} order by saved_count desc limit 4`
     ).map(mapListing);
     return { listing, seller, related };
   });
@@ -68,13 +68,13 @@ export const searchCampus = createServerFn({ method: "GET" })
     const sql = await getSql();
     const like = `%${q}%`;
     const listings = (
-      await sql`select * from listings where lower(title) like ${like} or lower(description) like ${like} or lower(category) like ${like} limit 12`
+      await sql<Parameters<typeof mapListing>[0]>`select * from listings where lower(title) like ${like} or lower(description) like ${like} or lower(category) like ${like} limit 12`
     ).map(mapListing);
     const people = (
-      await sql`select * from directory_people where lower(name) like ${like} or lower(handle) like ${like} limit 8`
+      await sql<Parameters<typeof mapPerson>[0]>`select * from directory_people where lower(name) like ${like} or lower(handle) like ${like} limit 8`
     ).map(mapPerson);
     const communities = (
-      await sql`select * from communities where lower(name) like ${like} or lower(description) like ${like} limit 8`
+      await sql<Parameters<typeof mapCommunity>[0]>`select * from communities where lower(name) like ${like} or lower(description) like ${like} limit 8`
     ).map(mapCommunity);
     return { listings, people, communities };
   });
@@ -86,8 +86,8 @@ export const listByCategory = createServerFn({ method: "GET" })
     const sql = await getSql();
     const rows =
       category === "all"
-        ? await sql`select * from listings order by created_at desc`
-        : await sql`select * from listings where category = ${category} order by created_at desc`;
+        ? await sql<Parameters<typeof mapListing>[0]>`select * from listings order by created_at desc`
+        : await sql<Parameters<typeof mapListing>[0]>`select * from listings where category = ${category} order by created_at desc`;
     return rows.map(mapListing);
   });
 
@@ -104,7 +104,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await ensureCatalogSeed();
     const sql = await getSql();
-    const rows = await sql`select * from student_profiles where user_id = ${context.userId} limit 1`;
+    const rows = await sql<Parameters<typeof mapProfile>[0]>`select * from student_profiles where user_id = ${context.userId} limit 1`;
     if (rows[0]) return mapProfile(rows[0]);
     return null;
   });
@@ -114,7 +114,7 @@ export const upsertMyProfile = createServerFn({ method: "POST" })
   .validator((input: Partial<StudentProfile> & { displayName?: string }) => input)
   .handler(async ({ context, data }) => {
     const sql = await getSql();
-    const existing = await sql`select * from student_profiles where user_id = ${context.userId} limit 1`;
+    const existing = await sql<Parameters<typeof mapProfile>[0]>`select * from student_profiles where user_id = ${context.userId} limit 1`;
     const existingProfile = existing[0] ? mapProfile(existing[0]) : null;
     const displayName =
       (data.displayName ?? existingProfile?.displayName ?? "Student").trim() || "Student";
@@ -137,7 +137,7 @@ export const upsertMyProfile = createServerFn({ method: "POST" })
       await sql`insert into student_profiles (user_id, display_name, handle, university_id, program, year, bio, campus_role, onboarding_done)
         values (${context.userId}, ${displayName}, ${handle}, ${universityId}, ${program}, ${year}, ${bio}, ${campusRole}, ${onboardingDone})`;
     }
-    const rows = await sql`select * from student_profiles where user_id = ${context.userId} limit 1`;
+    const rows = await sql<Parameters<typeof mapProfile>[0]>`select * from student_profiles where user_id = ${context.userId} limit 1`;
     return mapProfile(rows[0]);
   });
 
@@ -209,7 +209,7 @@ export const createListing = createServerFn({ method: "POST" })
       ${data.priceKobo}, ${data.priceNote}, ${"ink"}, ${handle}, ${universityId},
       ${data.location.trim() || "Campus"}, ${"[]"}
     )`;
-    const rows = await sql`select * from listings where id = ${id} limit 1`;
+    const rows = await sql<Parameters<typeof mapListing>[0]>`select * from listings where id = ${id} limit 1`;
     return mapListing(rows[0]);
   });
 
@@ -217,7 +217,7 @@ export const listNotes = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    const rows = await sql`select * from notifications where user_id = ${context.userId} order by created_at desc limit 40`;
+    const rows = await sql<Parameters<typeof mapNote>[0]>`select * from notifications where user_id = ${context.userId} order by created_at desc limit 40`;
     return rows.map(mapNote);
   });
 
