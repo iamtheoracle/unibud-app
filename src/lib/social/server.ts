@@ -7,10 +7,10 @@ import { notify } from "@/lib/unibud/server";
 
 async function loadConversation(userId: string, id: string) {
   const sql = await getSql();
-  const convos = await sql`select * from conversations where id = ${id} and user_id = ${userId} limit 1`;
+  const convos = await sql<Parameters<typeof mapConvo>[0]>`select * from conversations where id = ${id} and user_id = ${userId} limit 1`;
   if (!convos[0]) return null;
   const messages = (
-    await sql`select * from messages where conversation_id = ${id} and user_id = ${userId} order by created_at asc`
+    await sql<Parameters<typeof mapMessage>[0]>`select * from messages where conversation_id = ${id} and user_id = ${userId} order by created_at asc`
   ).map(mapMessage);
   return { conversation: mapConvo(convos[0]), messages };
 }
@@ -19,7 +19,7 @@ export const listConversations = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    const rows = await sql`select * from conversations where user_id = ${context.userId} order by updated_at desc`;
+    const rows = await sql<Parameters<typeof mapConvo>[0]>`select * from conversations where user_id = ${context.userId} order by updated_at desc`;
     return rows.map(mapConvo);
   });
 
@@ -34,7 +34,7 @@ export const openConversation = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const handle = data.handle.replace(/^@/, "").trim().toLowerCase();
     const sql = await getSql();
-    const existing = await sql`select * from conversations where user_id = ${context.userId} and peer_handle = ${handle} limit 1`;
+    const existing = await sql<Parameters<typeof mapConvo>[0]>`select * from conversations where user_id = ${context.userId} and peer_handle = ${handle} limit 1`;
     if (existing[0]) return mapConvo(existing[0]);
     const id = crypto.randomUUID();
     const seed = data.seed || `Hi — I saw your listing on UNIBUD.`;
@@ -50,7 +50,7 @@ export const openConversation = createServerFn({ method: "POST" })
       values (${crypto.randomUUID()}, ${id}, ${context.userId}, ${"peer"}, ${reply})`;
     await sql`update conversations set last_body = ${reply}, updated_at = now() where id = ${id} and user_id = ${context.userId}`;
     await notify(context.userId, "message", `Chat with @${handle}`, reply, `/messages/${id}`);
-    const rows = await sql`select * from conversations where id = ${id} and user_id = ${context.userId}`;
+    const rows = await sql<Parameters<typeof mapConvo>[0]>`select * from conversations where id = ${id} and user_id = ${context.userId}`;
     return mapConvo(rows[0]);
   });
 
@@ -61,7 +61,7 @@ export const sendMessage = createServerFn({ method: "POST" })
     const body = data.body.trim();
     if (!body && !data.mediaId && !data.shareJson) throw new Error("Message is empty");
     const sql = await getSql();
-    const convos = await sql`select * from conversations where id = ${data.conversationId} and user_id = ${context.userId} limit 1`;
+    const convos = await sql<Parameters<typeof mapConvo>[0]>`select * from conversations where id = ${data.conversationId} and user_id = ${context.userId} limit 1`;
     if (!convos[0]) throw new Error("Conversation not found");
     const preview = body || data.shareKind || "Media";
     await sql`insert into messages (id, conversation_id, user_id, sender, body, media_id, share_kind, share_json)
