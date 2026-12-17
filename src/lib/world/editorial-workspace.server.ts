@@ -23,13 +23,13 @@ export const discoverStoryCandidates = createServerFn({ method: "POST" })
       limit: data.limit ?? 15,
     });
     if (!result.ok) return { ok: false as const, error: result.error };
-    const saved = [];
+    const saved: { id: string; title: string; publisher: string; source_url: string; published_at: string | null; editorial_status: string }[] = [];
     for (const item of result.items) {
       const id = crypto.randomUUID();
       const publishedAt = item.publishedAt ?? null;
       const title = item.title ?? "";
       const publisher = item.authorName ?? "Publisher not yet confirmed";
-      const rows = await sql`insert into story_candidates
+      const rows = await sql<{ id: string; title: string; publisher: string; source_url: string; published_at: string | null; editorial_status: string }>`insert into story_candidates
         (id, submitted_by, title, summary, publisher, source_url, published_at, retrieved_at, editorial_status, freshness_expires_at, evidence)
         values (${id}, ${context.userId}, ${title}, ${item.text ?? ""}, ${publisher}, ${item.sourceUrl}, ${publishedAt}, now(), 'pending', ${publishedAt ? new Date(new Date(publishedAt).getTime() + 30 * 86400000).toISOString() : null}, ${JSON.stringify([{ type: "discovery", provider: "Google News RSS", retrievedAt: new Date().toISOString(), status: "unverified" }])}::jsonb)
         on conflict (source_url) do nothing returning id, title, publisher, source_url, published_at, editorial_status`;
@@ -42,7 +42,7 @@ export const listEditorialQueue = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await requireEditor(context.userId);
-    const rows = await sql`select id, title, summary, publisher, author, source_url, published_at, retrieved_at, category, country_code, institution, evidence, media, editorial_status, freshness_expires_at, created_at
+    const rows = await sql<{ id: string; title: string; summary: string; publisher: string; source_url: string; published_at: string | null; retrieved_at: string; editorial_status: string }>`select id, title, summary, publisher, source_url, published_at, retrieved_at, editorial_status
       from story_candidates where editorial_status in ('pending','changes_requested')
       order by created_at desc limit 100`;
     return rows;
