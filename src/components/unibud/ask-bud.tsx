@@ -28,7 +28,7 @@ export function AskBudFab({ menuOpen }: { menuOpen: boolean }) {
       to="/bud"
       aria-label="Ask Bud"
       className="fixed right-4 z-40 flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-paper shadow-soft"
-      style={{ bottom: "max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))" }}
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 5.25rem)" }}
     >
       <Sparkles className="size-4" />
       Ask Bud

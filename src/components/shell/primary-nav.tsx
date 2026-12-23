@@ -17,7 +17,7 @@ function activePath(pathname: string, to: string) {
 export function PrimaryNav({ className }: { className?: string }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav aria-label="Primary" className={cn("flex items-end justify-between px-3 pt-1 pb-1", className)}>
+    <nav aria-label="Primary navigation" className={cn("flex items-end justify-between px-2 pt-1 pb-1", className)}>
       {PRIMARY_NAV.map((item) => {
         const on = activePath(pathname, item.to);
         const Icon = item.icon;
@@ -25,8 +25,9 @@ export function PrimaryNav({ className }: { className?: string }) {
           <Link
             key={item.to}
             to={item.to}
+            aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex min-w-[4.5rem] flex-col items-center gap-1 px-1 pb-2 pt-1",
+              "relative flex min-h-12 min-w-0 flex-1 flex-col items-center gap-1 px-1 pb-2 pt-1",
               on ? "text-ink" : "text-muted-foreground",
             )}
           >
