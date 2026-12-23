@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Bell, Search } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
 import { AskBudFab } from "@/components/unibud/ask-bud";
@@ -57,6 +57,7 @@ export function AppShell() {
           )}
         >
           <div className="relative mx-auto flex h-12 max-w-3xl items-center px-3">
+            <button type="button" aria-label="Open menu" aria-expanded={drawer.open} aria-controls="side-menu" onClick={drawer.openMenu} className="mr-2 grid size-11 place-items-center rounded-full hover:bg-secondary"><Menu className="size-5" /></button>
             <Link to="/" aria-label="UNIBUD" className="flex items-center">
               <Wordmark size="header" className="object-left" />
             </Link>
@@ -84,9 +85,7 @@ export function AppShell() {
               </Link>
             </div>
           </div>
-          {hideTabs || squareView === "peek" ? null : (
-            <PrimaryNav className="mx-auto mt-2 max-w-3xl" />
-          )}
+
         </header>
       )}
 
@@ -96,13 +95,18 @@ export function AppShell() {
           hideTabs || squareView === "peek"
             ? ""
             : showPrimary
-              ? "pt-[calc(7.25rem+env(safe-area-inset-top))]"
+              ? "pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
               : "pt-[calc(3rem+env(safe-area-inset-top))]",
         )}
       >
         <Outlet />
       </div>
 
+      {showPrimary ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
+          <PrimaryNav className="mx-auto max-w-3xl" />
+        </div>
+      ) : null}
       <AskBudFab menuOpen={drawer.open || hidden || composeOpen || dropOpen} />
       {dropOpen ? <DropSheet onClose={() => setDropOpen(false)} /> : null}
       <StudioRoot />
